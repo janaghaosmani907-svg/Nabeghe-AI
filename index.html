@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نابغه | دستیار هوشمند</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Tahoma,Arial,sans-serif;
+ background:#101827;
+ color:white;
+}
+header{
+ background:#172b45;
+ padding:20px;
+ text-align:center;
+ border-bottom:2px solid #20c997;
+}
+header h2{margin:5px;color:#20c997}
+header p{font-size:13px;color:#ccc}
+main{max-width:650px;margin:auto;padding:15px}
+.status{
+ background:#193b38;
+ padding:12px;
+ border-radius:10px;
+ text-align:center;
+ color:#64e6bd;
+ margin-bottom:15px;
+}
+#chat{
+ height:55vh;
+ overflow-y:auto;
+ background:#172337;
+ padding:12px;
+ border-radius:12px;
+}
+.msg{
+ padding:12px;
+ margin:10px 0;
+ border-radius:12px;
+ line-height:1.8;
+ white-space:pre-wrap;
+}
+.user{background:#245b79;margin-right:35px}
+.bot{background:#263b50;margin-left:35px}
+.controls{
+ display:flex;
+ gap:8px;
+ margin-top:12px;
+}
+input{
+ flex:1;
+ min-width:0;
+ padding:14px;
+ border-radius:10px;
+ border:1px solid #456;
+ background:#1b2a40;
+ color:white;
+ font-size:15px;
+}
+button{
+ padding:12px;
+ border:0;
+ border-radius:10px;
+ background:#20a982;
+ color:white;
+ font-size:15px;
+ cursor:pointer;
+}
+.extra{
+ display:flex;
+ gap:8px;
+ margin-top:12px;
+ flex-wrap:wrap;
+}
+.extra button{background:#304963}
+footer{
+ text-align:center;
+ color:#aaa;
+ font-size:12px;
+ padding:20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🧠 نابغه</h2>
+<p>دستیار هوشمند شما</p>
+</header>
+
+<main>
+<div class="status" id="status">
+نابغه آماده به کار است | حالت آفلاین ساده
+</div>
+
+<div id="chat">
+<div class="msg bot">
+سلام! من نابغه هستم. 🌹
+چطور می‌توانم کمکت کنم؟
+</div>
+</div>
+
+<div class="controls">
+<input id="message" placeholder="پیام خود را بنویسید...">
+<button onclick="sendMessage()">ارسال</button>
+</div>
+
+<div class="extra">
+<button onclick="startVoice()">🎤 صحبت کن</button>
+<button onclick="speakLast()">🔊 صدای نابغه</button>
+<button onclick="clearChat()">🗑 پاک کردن</button>
+</div>
+</main>
+
+<footer>
+نابغه | نسخه اولیه 1.0
+</footer>
+
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("message");
+const statusBox=document.getElementById("status");
+
+let lastReply="سلام! من نابغه هستم.";
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function answer(text){
+ const q=text.toLowerCase().trim();
+ let reply="این فرمان هنوز به هوش مصنوعی پیشرفته وصل نشده است. فعلاً می‌توانم فرمان‌های ساده را انجام بدهم.";
+
+if(q.includes("سلام")) reply="سلام دوست عزیز! من نابغه هستم. خوش آمدی ❤️";
+else if(q.includes("نام")) reply="نام من نابغه است.";
+else if(q.includes("وقت") || q.includes("ساعت")) reply="زمان گوشی شما: "+new Date().toLocaleTimeString();
+else if(q.includes("تاریخ")) reply="تاریخ امروز گوشی: "+new Date().toLocaleDateString();
+else if(q.includes("خوبی")) reply="ممنون! من آماده کمک به شما هستم.";
+else if(q.includes("کمک")) reply="من نابغه هستم. پیام بنویس یا دکمه میکروفون را فشار بده.";
+else if(q.includes("خداحافظ")) reply="خدانگهدار! هر وقت خواستی من آماده هستم.";
+else if(q.includes("قرآن")) reply="قرآن کریم کتاب هدایت است. می‌توانیم درس‌های قرآن را تمرین کنیم.";
+else if(q.includes("زمان")) reply="من آماده اجرای فرمان‌های ساده هستم.";
+
+lastReply=reply;
+return reply;
+}
+
+function sendMessage(){
+ const text=input.value.trim();
+ if(!text)return;
+
+ addMessage(text,"user");
+ input.value="";
+
+ const reply=answer(text);
+ addMessage(reply,"bot");
+
+ localStorage.setItem("nabeghe_last",reply);
+}
+
+input.addEventListener("keydown",function(e){
+ if(e.key==="Enter")sendMessage();
+});
+
+function speakLast(){
+ if(!("speechSynthesis" in window)){
+ alert("صدای گوشی پشتیبانی نمی‌شود.");
+ return;
+ }
+ speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(lastReply);
+ utterance.lang="fa-IR";
+ utterance.rate=0.9;
+ speechSynthesis.speak(utterance);
+}
+
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition || window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+ alert("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود.");
+ return;
+ }
+
+ const recognition=new SpeechRecognition();
+ recognition.lang="fa-IR";
+ recognition.interimResults=false;
+
+ statusBox.textContent="🎤 گوش می‌دهم...";
+ recognition.onresult=function(event){
+ input.value=event.results[0][0].transcript;
+ sendMessage();
+ statusBox.textContent="نابغه آماده به کار است";
+ };
+ recognition.onerror=function(){
+ statusBox.textContent="خطا در میکروفون یا تشخیص صدا";
+ };
+ recognition.onend=function(){
+ if(statusBox.textContent==="🎤 گوش می‌دهم...")
+ statusBox.textContent="نابغه آماده به کار است";
+ };
+ recognition.start();
+}
+
+function clearChat(){
+ if(confirm("تمام پیام‌های این صفحه پاک شوند؟")){
+ chat.innerHTML="";
+ localStorage.removeItem("nabeghe_last");
+ }
+}
+</script>
+</body>
+</html>
